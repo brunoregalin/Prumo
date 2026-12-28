@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { banco, excluirObra, excluirVisita, visitasDaObra } from '../banco'
-import { dataCurta, dataHora, linkWhatsApp, ultimaVisita, type Visita } from '../dominio'
+import { dataCurta, dataHora, linkRota, linkWhatsApp, ultimaVisita, type Visita } from '../dominio'
+import { Icone } from '../Icone'
 import { BotaoExcluir, Cabecalho, SeloFase } from '../pecas'
 import { ir } from '../rota'
 import { Galeria } from './Campos'
@@ -49,27 +50,23 @@ export function DetalheObra({ id }: { id: string }) {
   const ordem = [...visitas].sort((a, b) => b.data - a.data)
   return (
     <main>
-      <Cabecalho titulo={obra.nome} sub={`Cadastrada em ${dataCurta(obra.criadaEm)}`} comVoltar />
-      <div className="acoes">
+      <Cabecalho titulo={obra.nome} sub={`Cadastrada em ${dataCurta(obra.criadaEm)}`} comVoltar>
         <button className="principal" onClick={() => ir(`nova-visita/${id}`)}>
-          Nova Visita
+          <Icone nome="nova-visita" />
+          Nova visita
         </button>
-        <button className="principal claro" onClick={() => ir(`editar-obra/${id}`)}>
+        <button onClick={() => ir(`editar-obra/${id}`)}>
+          <Icone nome="editar" />
           Editar
         </button>
-      </div>
+      </Cabecalho>
       <section className="bloco">
         <SeloFase visita={ultimaVisita(visitas)} />
         {obra.posicao ? (
-          <p>
-            <a
-              href={`https://www.google.com/maps/search/?api=1&query=${obra.posicao.lat},${obra.posicao.lng}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {obra.posicao.lat.toFixed(6)}, {obra.posicao.lng.toFixed(6)} (abrir no mapa)
-            </a>
-          </p>
+          <a className="botao" href={linkRota(obra.posicao)} target="_blank" rel="noreferrer">
+            <Icone nome="rota" />
+            Traçar rota
+          </a>
         ) : (
           <p className="erro">Sem localização. Toque em Editar para capturar, senão ela fica fora do Google Earth.</p>
         )}

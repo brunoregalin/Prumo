@@ -1,15 +1,22 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { banco, excluirProfissional, listarObras, listarProfissionais, novoId } from '../banco'
-import { profissionalVazio, type DadosProfissional } from '../dominio'
-import { BotaoExcluir, Cabecalho } from '../pecas'
+import { normalizar, profissionalVazio, type DadosProfissional } from '../dominio'
+import { Icone } from '../Icone'
+import { BotaoExcluir, Busca, Cabecalho } from '../pecas'
 import { CamposProfissional } from './Campos'
+
+const iniciais = (nome: string) => {
+  const partes = nome.trim().split(/\s+/)
+  return (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase()
+}
 
 export function Profissionais() {
   const lista = useLiveQuery(listarProfissionais)
   const obras = useLiveQuery(listarObras) ?? []
   const [edicao, setEdicao] = useState<{ id?: string; dados: DadosProfissional }>()
   const [erro, setErro] = useState('')
+  const [busca, setBusca] = useState('')
   if (!lista) return null
 
   if (edicao) {
@@ -52,28 +59,46 @@ export function Profissionais() {
     )
   }
 
+  const visiveis = lista.filter((p) => normalizar(`${p.nome} ${p.tipo}`).includes(normalizar(busca)))
   return (
     <main className="com-abas">
-      <Cabecalho titulo="Profissionais" sub="Arquitetos, engenheiros e técnicos" />
-      <div className="acoes">
+      <Cabecalho
+        titulo="Profissionais"
+        icone="profissionais"
+        sub={lista.length === 1 ? '1 profissional cadastrado' : `${lista.length} profissionais cadastrados`}
+      >
         <button className="principal" onClick={() => setEdicao({ dados: profissionalVazio() })}>
+          <Icone nome="adicionar" />
           Novo profissional
         </button>
-      </div>
-      <ul className="lista">
-        {lista.map((p) => {
+      </Cabecalho>
+      {lista.length > 0 && (
+        <div className="busca-linha">
+          <Busca rotulo="Buscar profissional" valor={busca} mudar={setBusca} />
+        </div>
+      )}
+      <ul className="cartoes">
+        {visiveis.map((p) => {
           const n = obras.filter((o) => o.profissionalId === p.id).length
           return (
             <li key={p.id}>
               <button onClick={() => setEdicao({ id: p.id, dados: p })}>
-                <b>{p.nome}</b>
-                <span>{[p.tipo, p.registro].filter(Boolean).join(' · ')}</span>
-                <small>{[p.fone, n === 1 ? '1 obra' : `${n} obras`].filter(Boolean).join(' · ')}</small>
+                {p.foto ? <img className="avatar" src={p.foto} alt="" /> : <span className="avatar">{iniciais(p.nome)}</span>}
+                <span className="cartao-texto">
+                  <b>{p.nome}</b>
+                  <span>{[p.tipo, p.registro].filter(Boolean).join(' · ')}</span>
+                  <span className="com-icone">
+                    <Icone nome="obras" />
+                    {n === 1 ? '1 obra vinculada' : `${n} obras vinculadas`}
+                  </span>
+                </span>
+                <Icone nome="avancar" />
               </button>
             </li>
           )
         })}
       </ul>
+      {lista.length > 0 && !visiveis.length && <p className="vazio">Nenhum profissional com esse nome.</p>}
       {!lista.length && <p className="vazio">Você também pode cadastrar o profissional direto no registro da obra.</p>}
     </main>
   )

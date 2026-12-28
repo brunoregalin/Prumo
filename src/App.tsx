@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { Icone, type NomeIcone } from './Icone'
 import { ir, useRota } from './rota'
 import { Catalogo } from './telas/Catalogo'
 import { EditarObra, EditarVisita, NovaVisita, Registro } from './telas/Registro'
@@ -9,13 +10,13 @@ import { Profissionais } from './telas/Profissionais'
 
 const Mapa = lazy(() => import('./telas/Mapa'))
 
-const ABAS = [
+const ABAS: [NomeIcone, string][] = [
   ['obras', 'Obras'],
   ['mapa', 'Mapa'],
   ['profissionais', 'Profissionais'],
   ['catalogo', 'Catálogo'],
   ['exportar', 'Exportar'],
-] as const
+]
 
 export function App() {
   const [tela, id] = useRota()
@@ -29,6 +30,7 @@ export function App() {
         <nav className="abas" aria-label="Seções">
           {ABAS.map(([a, nome]) => (
             <button key={a} aria-current={a === tela ? 'page' : undefined} onClick={() => ir(a, true)}>
+              <Icone nome={a} />
               {nome}
             </button>
           ))}

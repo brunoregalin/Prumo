@@ -18,7 +18,8 @@ import {
 } from '../dominio'
 import { adicionarFotos } from '../fotos'
 import { obterPosicao } from '../nativo'
-import { Campo, CampoTexto, useUrl } from '../pecas'
+import { Icone } from '../Icone'
+import { Campo, CampoFotoUnica, CampoTexto, useUrl } from '../pecas'
 
 type Mudar<T> = (parte: Partial<T>) => void
 
@@ -81,9 +82,11 @@ export function CampoGps({ posicao, mudar, automatico }: { posicao?: Posicao; mu
       {manual === undefined ? (
         <div className="linha">
           <button type="button" onClick={capturar} disabled={buscando}>
-            {posicao ? 'Capturar de novo' : 'Capturar localização'}
+            <Icone nome="localizar" />
+            {posicao ? 'Capturar de novo' : 'Capturar'}
           </button>
           <button type="button" onClick={() => setManual(posicao ? `${posicao.lat}, ${posicao.lng}` : '')}>
+            <Icone nome="editar" />
             Digitar
           </button>
         </div>
@@ -124,6 +127,7 @@ export function CamposProfissional({ dados, mudar }: { dados: DadosProfissional;
       <Campo rotulo="Nome completo" valor={dados.nome} mudar={(nome) => mudar({ nome })} autoComplete="off" />
       <CampoFone rotulo="Telefone / WhatsApp" valor={dados.fone} mudar={(fone) => mudar({ fone })} />
       <Campo rotulo="Registro (CAU / CREA)" valor={dados.registro} mudar={(registro) => mudar({ registro })} autoComplete="off" />
+      <CampoFotoUnica foto={dados.foto} mudar={(foto) => mudar({ foto })} />
       <CampoTexto rotulo="Observações" valor={dados.obs} mudar={(obs) => mudar({ obs })} />
     </>
   )
@@ -255,11 +259,13 @@ function CampoFotos({ visitaId }: { visitaId: string }) {
     <>
       <div className="linha">
         <label className="botao">
+          <Icone nome="camera" />
           Tirar foto
           <input type="file" accept="image/*" capture="environment" onChange={(e) => receber(e.currentTarget)} />
         </label>
         <label className="botao">
-          Escolher da galeria
+          <Icone nome="adicionar" />
+          Da galeria
           <input type="file" accept="image/*" multiple onChange={(e) => receber(e.currentTarget)} />
         </label>
       </div>

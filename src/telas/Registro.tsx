@@ -13,6 +13,7 @@ import {
   type Posicao,
 } from '../dominio'
 import { obterPosicao } from '../nativo'
+import { Icone } from '../Icone'
 import { Cabecalho, SeloFase } from '../pecas'
 import { concluir, ir, voltar } from '../rota'
 import { CampoGps, CamposObra, CamposVisita } from './Campos'
@@ -103,6 +104,7 @@ function BarraSalvar({ rotulo, erro, salvar }: { rotulo: string; erro: string; s
           }
         }}
       >
+        <Icone nome="salvar" />
         {rotulo}
       </button>
     </div>
@@ -211,13 +213,16 @@ export function NovaVisita() {
       <p className="nota margem" aria-live="polite">
         {aqui ? 'As mais próximas de você aparecem primeiro.' : semGps ? 'Sem GPS agora. Lista em ordem alfabética.' : 'Buscando o GPS…'}
       </p>
-      <ul className="lista">
+      <ul className="cartoes">
         {lista.map(({ o, m }) => (
           <li key={o.id}>
             <button onClick={() => ir(`nova-visita/${o.id}`, true)}>
-              <b>{o.nome}</b>
-              <SeloFase visita={ultimaVisita(visitas.filter((v) => v.obraId === o.id))} />
-              {m !== Infinity && <small>a {textoDistancia(m)}</small>}
+              <span className="cartao-texto">
+                <b>{o.nome}</b>
+                <SeloFase visita={ultimaVisita(visitas.filter((v) => v.obraId === o.id))} />
+                {m !== Infinity && <small>a {textoDistancia(m)}</small>}
+              </span>
+              <Icone nome="avancar" />
             </button>
           </li>
         ))}

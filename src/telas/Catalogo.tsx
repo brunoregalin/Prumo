@@ -1,15 +1,30 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { banco, excluirItem, listarCatalogo, novoId } from '../banco'
-import { faseDe, FASES, mesmoItem, type ItemSugerido } from '../dominio'
-import { BotaoExcluir, Cabecalho, Campo } from '../pecas'
+import { faseDe, FASES, mesmoItem, normalizar, type ItemCatalogo, type ItemSugerido } from '../dominio'
+import { Icone } from '../Icone'
+import cimento from '../imagens/cimento.jpg'
+import tijolo from '../imagens/tijolo-ceramico.jpg'
+import tinta from '../imagens/tinta-acrilica.jpg'
+import { BotaoExcluir, Busca, Cabecalho, Campo, CampoFotoUnica } from '../pecas'
 
-type Edicao = ItemSugerido & { id?: string; fases: string[] }
+type Edicao = ItemSugerido & { id?: string; fases: string[]; foto?: string }
+
+const FOTOS_PRONTAS: [string, string][] = [
+  ['cimento', cimento],
+  ['tijolo', tijolo],
+  ['tinta', tinta],
+]
+
+const fotoDoItem = (i: ItemCatalogo) =>
+  i.foto ?? (i.tipo === 'material' ? FOTOS_PRONTAS.find(([nome]) => normalizar(i.nome).startsWith(nome))?.[1] : undefined)
 
 export function Catalogo() {
   const lista = useLiveQuery(listarCatalogo)
   const [edicao, setEdicao] = useState<Edicao>()
   const [erro, setErro] = useState('')
+  const [busca, setBusca] = useState('')
+  const [mostrar, setMostrar] = useState<'todos' | ItemSugerido['tipo']>('todos')
   if (!lista) return null
 
   if (edicao) {
@@ -39,6 +54,7 @@ export function Catalogo() {
             </select>
           </label>
           <Campo rotulo="Nome" valor={edicao.nome} mudar={(nome) => mudar({ nome })} autoComplete="off" />
+          <CampoFotoUnica foto={edicao.foto} mudar={(foto) => mudar({ foto })} />
           <fieldset>
             <legend>Fases em que você oferece</legend>
             <ul className="itens">
@@ -79,26 +95,57 @@ export function Catalogo() {
     )
   }
 
+  const visiveis = lista.filter((i) => normalizar(i.nome).includes(normalizar(busca)) && (mostrar === 'todos' || i.tipo === mostrar))
   return (
     <main className="com-abas">
-      <Cabecalho titulo="Meu catálogo" sub="O que você pode intermediar em cada fase" />
-      <div className="acoes">
+      <Cabecalho titulo="Meu catálogo" sub="Materiais e serviços" icone="catalogo">
         <button className="principal" onClick={() => setEdicao({ tipo: 'material', nome: '', fases: [] })}>
+          <Icone nome="adicionar" />
           Novo item
         </button>
-      </div>
+      </Cabecalho>
+      {lista.length > 0 && (
+        <>
+          <div className="busca-linha">
+            <Busca rotulo="Buscar no catálogo" valor={busca} mudar={setBusca} />
+          </div>
+          <div className="segmentos" role="group" aria-label="Tipo de item">
+            {(
+              [
+                ['todos', 'Todos'],
+                ['material', 'Materiais'],
+                ['servico', 'Serviços'],
+              ] as const
+            ).map(([id, nome]) => (
+              <button key={id} aria-pressed={mostrar === id} onClick={() => setMostrar(id)}>
+                {nome}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       {(['material', 'servico'] as const).map((tipo) => {
-        const itens = lista.filter((i) => i.tipo === tipo)
+        const itens = visiveis.filter((i) => i.tipo === tipo)
         if (!itens.length) return null
         return (
           <section key={tipo}>
             <h2 className="titulo-lista">{tipo === 'material' ? 'Materiais' : 'Serviços e mão de obra'}</h2>
-            <ul className="lista">
+            <ul className="cartoes">
               {itens.map((i) => (
                 <li key={i.id}>
                   <button onClick={() => setEdicao(i)}>
-                    <b>{i.nome}</b>
-                    <small>{i.fases.map((f) => faseDe(f)?.nome).join(', ')}</small>
+                    {fotoDoItem(i) ? (
+                      <img className="foto-item" src={fotoDoItem(i)} alt="" />
+                    ) : (
+                      <span className="foto-item">
+                        <Icone nome={tipo === 'material' ? 'catalogo' : 'servicos'} />
+                      </span>
+                    )}
+                    <span className="cartao-texto">
+                      <b>{i.nome}</b>
+                      <span>{i.fases.map((f) => faseDe(f)?.nome).join(', ')}</span>
+                    </span>
+                    <Icone nome="avancar" />
                   </button>
                 </li>
               ))}
@@ -106,6 +153,7 @@ export function Catalogo() {
           </section>
         )
       })}
+      {lista.length > 0 && !visiveis.length && <p className="vazio">Nenhum item encontrado.</p>}
       {!lista.length && (
         <p className="vazio">
           Cadastre os materiais e serviços que você oferece. Na visita, eles aparecem primeiro quando servirem para a fase da obra.

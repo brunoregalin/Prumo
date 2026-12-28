@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/figtree'
 import { App } from './App'
 import './estilo.css'
 

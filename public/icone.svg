@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#12365e"/><path d="M256 84v132" stroke="#fff" stroke-width="14"/><path d="M160 92h192" stroke="#f2b705" stroke-width="28"/><path d="M226 206h60v30h34v66l-64 126-64-126v-66h34z" fill="#fff"/><path d="M192 268h128v22H192z" fill="#f2b705"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" role="img" aria-label="Ícone do aplicativo Prumo">
+  <title>Ícone do aplicativo Prumo</title>
+  <rect width="144" height="144" fill="#0C2947"/><g transform="translate(40 18)"><g id="simbolo">
+    <path fill="#FFFFFF" d="M30 10h4v31h-4zM23 41h18v9h9v11H14V50h9zM14 66h36l-18 38z"/>
+    <path fill="#FFC400" d="M4 4h56v8H4zM14 60h36v6H14z"/>
+  </g></g>
+</svg>

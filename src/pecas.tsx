@@ -1,22 +1,72 @@
 import { useEffect, useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Icone, type NomeIcone } from './Icone'
+import { fotoQuadrada } from './fotos'
 import { GRUPOS, grupoDaVisita, nomeDaFase, type Visita } from './dominio'
 import { voltar } from './rota'
 
-export function Cabecalho({ titulo, sub, comVoltar }: { titulo: string; sub?: string; comVoltar?: boolean }) {
+export function Cabecalho(props: {
+  titulo: string
+  sub?: string
+  comVoltar?: boolean
+  icone?: NomeIcone
+  marca?: string
+  children?: ReactNode
+}) {
   return (
     <header className="cabecalho">
-      {comVoltar && (
-        <button className="voltar" onClick={() => voltar()} aria-label="Voltar">
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.5" />
-          </svg>
+      <div className="cabecalho-topo">
+        {props.comVoltar && (
+          <button className="voltar" onClick={() => voltar()} aria-label="Voltar">
+            <Icone nome="voltar" />
+          </button>
+        )}
+        {props.marca && <img src={props.marca} alt="" />}
+        <div>
+          <h1>{props.titulo}</h1>
+          {props.sub && <p>{props.sub}</p>}
+        </div>
+        {props.icone && <Icone nome={props.icone} />}
+      </div>
+      {props.children && <div className="acoes">{props.children}</div>}
+    </header>
+  )
+}
+
+export function Busca({ rotulo, valor, mudar }: { rotulo: string; valor: string; mudar: (v: string) => void }) {
+  return (
+    <label className="busca">
+      <Icone nome="buscar" />
+      <input type="search" placeholder={rotulo} aria-label={rotulo} value={valor} onChange={(e) => mudar(e.target.value)} />
+    </label>
+  )
+}
+
+export function CampoFotoUnica({ foto, mudar }: { foto?: string; mudar: (f: string | undefined) => void }) {
+  const [erro, setErro] = useState('')
+  return (
+    <div className="foto-unica">
+      {foto && <img src={foto} alt="Foto atual" />}
+      <label className="botao">
+        <Icone nome="camera" />
+        {foto ? 'Trocar foto' : 'Adicionar foto'}
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => {
+            const arquivo = e.target.files?.[0]
+            e.target.value = ''
+            setErro('')
+            if (arquivo) fotoQuadrada(arquivo).then(mudar, () => setErro('Não consegui ler esta foto. Tente uma em JPG.'))
+          }}
+        />
+      </label>
+      {foto && (
+        <button type="button" onClick={() => mudar(undefined)}>
+          Remover
         </button>
       )}
-      <div>
-        <h1>{titulo}</h1>
-        {sub && <p>{sub}</p>}
-      </div>
-    </header>
+      {erro && <p className="erro">{erro}</p>}
+    </div>
   )
 }
 
@@ -44,10 +94,19 @@ export function CampoTexto({ rotulo, valor, mudar }: { rotulo: string; valor: st
   )
 }
 
+const ICONE_DA_FASE: Record<string, NomeIcone> = {
+  fundacao: 'fundacao',
+  alvenaria: 'alvenaria',
+  cobertura: 'casa',
+  instalacoes: 'servicos',
+  pintura: 'pintura',
+}
+
 export function SeloFase({ visita }: { visita: Visita | undefined }) {
+  const icone = visita && ICONE_DA_FASE[visita.fase]
   return (
-    <span className="selo">
-      <i style={{ background: visita ? GRUPOS[grupoDaVisita(visita)].cor : '#8a969e' }} />
+    <span className={`selo ${visita ? grupoDaVisita(visita) : ''}`}>
+      {icone ? <Icone nome={icone} /> : <i style={{ background: visita ? GRUPOS[grupoDaVisita(visita)].cor : '#8a969e' }} />}
       {nomeDaFase(visita)}
     </span>
   )

@@ -14,6 +14,19 @@ async function reduzir(origem: ImageBitmap, lado: number, qualidade: number): Pr
   )
 }
 
+/** Recorta o centro da imagem em um quadrado pequeno, para foto de perfil e de item do catálogo. */
+export async function fotoQuadrada(arquivo: File): Promise<string> {
+  const bitmap = await createImageBitmap(arquivo, { imageOrientation: 'from-image' })
+  const lado = Math.min(bitmap.width, bitmap.height)
+  const tela = document.createElement('canvas')
+  tela.width = tela.height = 240
+  tela
+    .getContext('2d')!
+    .drawImage(bitmap, (bitmap.width - lado) / 2, (bitmap.height - lado) / 2, lado, lado, 0, 0, 240, 240)
+  bitmap.close()
+  return tela.toDataURL('image/jpeg', 0.8)
+}
+
 /** Compacta e grava as fotos. Devolve os nomes dos arquivos que não puderam ser lidos. */
 export async function adicionarFotos(visitaId: string, arquivos: File[]): Promise<string[]> {
   const falhas: string[] = []

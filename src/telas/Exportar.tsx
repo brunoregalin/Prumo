@@ -4,6 +4,7 @@ import { gerarBackup, restaurarBackup } from '../backup'
 import { banco, listarObras, listarProfissionais, listarVisitas } from '../banco'
 import { gerarKml, gerarKmz } from '../kml'
 import { entregarArquivo } from '../nativo'
+import { Icone } from '../Icone'
 import { Cabecalho } from '../pecas'
 
 const hoje = () => {
@@ -48,7 +49,7 @@ export function Exportar() {
 
   return (
     <main className="com-abas">
-      <Cabecalho titulo="Exportar" sub="Leve as obras para o Google Earth" />
+      <Cabecalho titulo="Exportar" sub="Leve as obras para o Google Earth" icone="exportar" />
       <section className="bloco">
         <h2>Google Earth</h2>
         <p>
@@ -64,6 +65,7 @@ export function Exportar() {
           Incluir fotos reduzidas no KMZ
         </label>
         <button className="principal" disabled={nada || ocupado} onClick={() => executar(() => exportar('kmz', comFotos))}>
+          <Icone nome="exportar" />
           Exportar KMZ
         </button>
         <button disabled={nada || ocupado} onClick={() => executar(() => exportar('kml', false))}>

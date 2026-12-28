@@ -10,9 +10,9 @@ export interface Fase {
 }
 
 export const GRUPOS: Record<Grupo, { nome: string; cor: string }> = {
-  inicial: { nome: 'Fase inicial', cor: '#1f9d55' },
-  andamento: { nome: 'Em andamento', cor: '#f2b705' },
-  acabamento: { nome: 'Acabamento', cor: '#d3302f' },
+  inicial: { nome: 'Fase inicial', cor: '#009D6B' },
+  andamento: { nome: 'Em andamento', cor: '#F6B500' },
+  acabamento: { nome: 'Acabamento', cor: '#F14F40' },
 }
 
 export const FASES: Fase[] = [
@@ -132,6 +132,8 @@ export interface DadosProfissional {
   fone: string
   registro: string
   obs: string
+  /** Data URL já reduzida, para seguir dentro do JSON da cópia de segurança. */
+  foto?: string
 }
 
 export interface Profissional extends Registro, DadosProfissional {}
@@ -156,6 +158,7 @@ export interface Visita extends Registro, DadosVisita {
 
 export interface ItemCatalogo extends Registro, ItemSugerido {
   fases: string[]
+  foto?: string
 }
 
 export interface Foto {
@@ -248,6 +251,8 @@ export function linkWhatsApp(fone: string) {
   if (d.length < 10) return undefined
   return `https://wa.me/${d.length >= 12 ? d : `55${d}`}`
 }
+
+export const linkRota = (p: Posicao) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`
 
 export const dataCurta = (t: number) => new Date(t).toLocaleDateString('pt-BR')
 export const dataHora = (t: number) =>

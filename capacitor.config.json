@@ -1,5 +1,11 @@
 {
   "appId": "br.com.civiltec.prumo",
   "appName": "Prumo",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
 }
